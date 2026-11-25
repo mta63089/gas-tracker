@@ -1,10 +1,16 @@
+export const DEFAULT_MPG = 19.5;
+
 export const VEHICLE = {
   name: "2025 Kia Sportage AWD",
-  mpg: 25,
 } as const;
 
 export const MEMBERS = ["Mike", "Mom"] as const;
 export type Member = (typeof MEMBERS)[number];
+
+export type TrackerSettings = {
+  fallbackPrice: number;
+  mpg: number;
+};
 
 type EntryBase = {
   id: string;
@@ -92,14 +98,15 @@ export function fuelGallons(entry: FuelEntry) {
   return entry.amount / entry.pricePerGallon;
 }
 
-export function estimatedMiles(entry: FuelEntry) {
-  return fuelGallons(entry) * VEHICLE.mpg;
+export function estimatedMiles(entry: FuelEntry, mpg: number) {
+  return fuelGallons(entry) * mpg;
 }
 
 export function estimateTripCost(
   drive: Pick<DriveEntry, "date" | "miles">,
   purchases: FuelEntry[],
   fallbackPrice: number,
+  mpg: number,
 ) {
   // Use the latest fuel price recorded on or before the drive's date.
   const applicable = purchases
@@ -114,8 +121,8 @@ export function estimateTripCost(
   const pricePerGallon = applicable?.pricePerGallon ?? fallbackPrice;
   return {
     pricePerGallon,
-    gallons: drive.miles / VEHICLE.mpg,
-    cost: (drive.miles / VEHICLE.mpg) * pricePerGallon,
+    gallons: drive.miles / mpg,
+    cost: (drive.miles / mpg) * pricePerGallon,
     source: applicable ? ("purchase" as const) : ("fallback" as const),
   };
 }

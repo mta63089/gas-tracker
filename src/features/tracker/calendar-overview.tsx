@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "#components/ui/select";
 
-import { VEHICLE, currency, dateKey, number } from "../../lib/tracker";
+import { currency, dateKey, number } from "../../lib/tracker";
 import type { DayCounts, Period } from "./selectors";
 
 type Totals = {
@@ -27,6 +27,7 @@ type Props = {
   selectedDate: Date;
   dayCounts: DayCounts;
   totals: Totals;
+  mpg: number;
   period: Period;
   onPeriodChange: (period: Period) => void;
   onMonthChange: (month: Date) => void;
@@ -40,6 +41,7 @@ export function CalendarOverview({
   selectedDate,
   dayCounts,
   totals,
+  mpg,
   period,
   onPeriodChange,
   onMonthChange,
@@ -65,7 +67,7 @@ export function CalendarOverview({
     },
     {
       label: "Estimated fuel range",
-      value: `${number(totals.gallonsBought * VEHICLE.mpg)} mi`,
+      value: `${number(totals.gallonsBought * mpg)} mi`,
       detail: "From gas purchased",
     },
   ];

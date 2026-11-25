@@ -1,10 +1,12 @@
 import { supabase } from "../../lib/supabase";
 import {
   DEFAULT_FALLBACK_PRICE,
+  DEFAULT_MPG,
   loadEntries,
   loadPresets,
   type Entry,
   type TripPreset,
+  type TrackerSettings,
 } from "../../lib/tracker";
 
 const PAGE_SIZE = 500;
@@ -114,7 +116,7 @@ export async function fetchTrackerSnapshot() {
     supabase.from("tracker_presets").select("*"),
     supabase
       .from("tracker_settings")
-      .select("fallback_price")
+      .select("fallback_price, mpg")
       .eq("id", 1)
       .single(),
   ]);
@@ -128,6 +130,7 @@ export async function fetchTrackerSnapshot() {
     fallbackPrice: Number(
       settingsResult.data?.fallback_price ?? DEFAULT_FALLBACK_PRICE,
     ),
+    mpg: Number(settingsResult.data?.mpg ?? DEFAULT_MPG),
   };
 }
 
@@ -161,15 +164,15 @@ export async function deleteRemotePreset(id: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function saveRemotePrice(price: number): Promise<void> {
+export async function saveRemoteSettings(settings: TrackerSettings): Promise<void> {
   const { data, error } = await supabase
     .from("tracker_settings")
-    .update({ fallback_price: price })
+    .update({ fallback_price: settings.fallbackPrice, mpg: settings.mpg })
     .eq("id", 1)
     .select("id")
     .single();
   if (error) throw error;
-  if (!data) throw new Error("Could not update the shared fuel price.");
+  if (!data) throw new Error("Could not update shared settings.");
 }
 
 export function legacyImportCounts() {

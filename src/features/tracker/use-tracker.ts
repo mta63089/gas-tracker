@@ -5,9 +5,11 @@ import { supabase } from "../../lib/supabase";
 import {
   dateKey,
   DEFAULT_FALLBACK_PRICE,
+  DEFAULT_MPG,
   type Entry,
   type Member,
   type TripPreset,
+  type TrackerSettings,
 } from "../../lib/tracker";
 import type { EditorState } from "./entry-form";
 import {
@@ -18,7 +20,7 @@ import {
   legacyImportCounts,
   saveRemoteEntry,
   saveRemotePreset,
-  saveRemotePrice,
+  saveRemoteSettings,
 } from "./remote-store";
 import type { ActivityFilter, Period } from "./selectors";
 
@@ -33,6 +35,7 @@ export function useTracker(currentUser: Member) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [presets, setPresets] = useState<TripPreset[]>([]);
   const [fallbackPrice, setFallbackPrice] = useState(DEFAULT_FALLBACK_PRICE);
+  const [mpg, setMpg] = useState(DEFAULT_MPG);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +63,7 @@ export function useTracker(currentUser: Member) {
       setEntries(next.entries);
       setPresets(next.presets);
       setFallbackPrice(next.fallbackPrice);
+      setMpg(next.mpg);
       setError(null);
       setReady(true);
       setLoading(false);
@@ -168,8 +172,8 @@ export function useTracker(currentUser: Member) {
     await commit(() => deleteRemotePreset(id));
   }
 
-  async function saveFallbackPrice(price: number): Promise<boolean> {
-    return commit(() => saveRemotePrice(price));
+  async function saveSettings(settings: TrackerSettings): Promise<boolean> {
+    return commit(() => saveRemoteSettings(settings));
   }
 
   async function importFromBrowser(): Promise<boolean> {
@@ -192,6 +196,7 @@ export function useTracker(currentUser: Member) {
     entries,
     presets,
     fallbackPrice,
+    mpg,
     currentUser,
     calendarMonth,
     selectedDate,
@@ -222,7 +227,7 @@ export function useTracker(currentUser: Member) {
     deleteEntry,
     savePreset,
     deletePreset,
-    saveFallbackPrice,
+    saveSettings,
     importFromBrowser,
     refresh,
     showDay,

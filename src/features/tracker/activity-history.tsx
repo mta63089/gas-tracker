@@ -14,6 +14,7 @@ type Props = {
   entries: Entry[];
   purchases: FuelEntry[];
   fallbackPrice: number;
+  mpg: number;
   filter: ActivityFilter;
   onFilterChange: (value: ActivityFilter) => void;
   onEdit: (entry: Entry) => void;
@@ -24,6 +25,7 @@ export function ActivityHistory({
   entries,
   purchases,
   fallbackPrice,
+  mpg,
   filter,
   onFilterChange,
   onEdit,
@@ -64,6 +66,7 @@ export function ActivityHistory({
                 entry={entry}
                 purchases={purchases}
                 fallbackPrice={fallbackPrice}
+                mpg={mpg}
                 onEdit={onEdit}
                 onDelete={onDelete}
               />

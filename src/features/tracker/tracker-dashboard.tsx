@@ -29,6 +29,7 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
     entries,
     presets,
     fallbackPrice,
+    mpg,
     currentUser,
     calendarMonth,
     selectedDate,
@@ -47,8 +48,8 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
   const selectedKey = dateKey(selectedDate);
   const monthKey = dateKey(calendarMonth).slice(0, 7);
   const periodEntries = selectPeriodEntries(entries, period, monthKey);
-  const totals = selectTotals(periodEntries, allPurchases, fallbackPrice);
-  const members = selectMemberStats(periodEntries, allPurchases, fallbackPrice);
+  const totals = selectTotals(periodEntries, allPurchases, fallbackPrice, mpg);
+  const members = selectMemberStats(periodEntries, allPurchases, fallbackPrice, mpg);
   const dayCounts = selectDayCounts(entries);
   const dayEntries = sortEntries(
     entries.filter((entry) => entry.date === selectedKey),
@@ -97,6 +98,7 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
               selectedDate={selectedDate}
               dayCounts={dayCounts}
               totals={totals}
+              mpg={mpg}
               period={period}
               onPeriodChange={tracker.setPeriod}
               onMonthChange={tracker.setCalendarMonth}
@@ -111,6 +113,7 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
               entries={historyEntries}
               purchases={allPurchases}
               fallbackPrice={fallbackPrice}
+              mpg={mpg}
               filter={activityFilter}
               onFilterChange={tracker.setActivityFilter}
               onEdit={tracker.editEntry}
@@ -129,6 +132,7 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
           presets={presets}
           purchases={allPurchases}
           fallbackPrice={fallbackPrice}
+          mpg={mpg}
           onQuickAdd={tracker.quickAdd}
           onManagePresets={tracker.openPresetsFromDay}
           onAddTrip={() => tracker.openEntry("drive")}
@@ -144,6 +148,7 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
           currentUser={currentUser}
           purchases={allPurchases}
           fallbackPrice={fallbackPrice}
+          mpg={mpg}
           onOpenChange={(open) => {
             if (!open) tracker.setEditor(null);
           }}
@@ -165,8 +170,9 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
         <SettingsDialog
           open={settingsOpen}
           fallbackPrice={fallbackPrice}
+          mpg={mpg}
           onOpenChange={tracker.setSettingsOpen}
-          onSave={tracker.saveFallbackPrice}
+          onSave={tracker.saveSettings}
         />
       )}
 

@@ -22,7 +22,6 @@ import {
 
 import {
   MEMBERS,
-  VEHICLE,
   currency,
   estimateTripCost,
   number,
@@ -42,6 +41,7 @@ type Props = {
   currentUser: Member;
   purchases: FuelEntry[];
   fallbackPrice: number;
+  mpg: number;
   onSave: (entry: Entry) => void;
   onCancel: () => void;
 };
@@ -108,6 +108,7 @@ export function EntryForm({
   currentUser,
   purchases,
   fallbackPrice,
+  mpg,
   onSave,
   onCancel,
 }: Props) {
@@ -134,7 +135,7 @@ export function EntryForm({
   const price = form.watch("pricePerGallon");
 
   const estimatedCost = positive(miles)
-    ? estimateTripCost({ date, miles: Number(miles) }, purchases, fallbackPrice)
+    ? estimateTripCost({ date, miles: Number(miles) }, purchases, fallbackPrice, mpg)
     : null;
   const gallons =
     positive(amount) && positive(price) ? Number(amount) / Number(price) : 0;
@@ -360,7 +361,7 @@ export function EntryForm({
                 {number(gallons, 2)} gallons
               </p>
               <p className='mt-1 text-xs text-emerald-800'>
-                Approximately {number(gallons * VEHICLE.mpg)} miles of driving
+                Approximately {number(gallons * mpg)} miles of driving
                 range
               </p>
             </div>

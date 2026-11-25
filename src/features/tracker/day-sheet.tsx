@@ -23,6 +23,7 @@ type Props = {
   presets: TripPreset[];
   purchases: FuelEntry[];
   fallbackPrice: number;
+  mpg: number;
   onQuickAdd: (preset: TripPreset) => void;
   onManagePresets: () => void;
   onAddTrip: () => void;
@@ -39,6 +40,7 @@ export function DaySheet({
   presets,
   purchases,
   fallbackPrice,
+  mpg,
   onQuickAdd,
   onManagePresets,
   onAddTrip,
@@ -113,6 +115,7 @@ export function DaySheet({
                   entry={entry}
                   purchases={purchases}
                   fallbackPrice={fallbackPrice}
+                  mpg={mpg}
                   onEdit={onEdit}
                   onDelete={onDelete}
                 />

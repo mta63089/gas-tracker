@@ -15,6 +15,7 @@ type Props = {
   entry: Entry;
   purchases: FuelEntry[];
   fallbackPrice: number;
+  mpg: number;
   onEdit: (entry: Entry) => void;
   onDelete: (entry: Entry) => void;
 };
@@ -23,12 +24,13 @@ export function ActivityRow({
   entry,
   purchases,
   fallbackPrice,
+  mpg,
   onEdit,
   onDelete,
 }: Props) {
   const estimate =
     entry.type === "drive"
-      ? estimateTripCost(entry, purchases, fallbackPrice)
+      ? estimateTripCost(entry, purchases, fallbackPrice, mpg)
       : null;
 
   return (
@@ -49,7 +51,7 @@ export function ActivityRow({
         <p className='text-xs text-muted-foreground'>
           {entry.type === "drive"
             ? `${number(entry.miles, 1)} mi · ${currency(estimate!.cost)} estimated fuel cost${estimate!.source === "fallback" ? " (default price)" : ""}`
-            : `${number(fuelGallons(entry), 2)} gal · ${number(estimatedMiles(entry))} mi estimated range · $${entry.pricePerGallon.toFixed(3)}/gal`}
+            : `${number(fuelGallons(entry), 2)} gal · ${number(estimatedMiles(entry, mpg))} mi estimated range · $${entry.pricePerGallon.toFixed(3)}/gal`}
         </p>
       </div>
       <div className='flex items-center gap-1'>

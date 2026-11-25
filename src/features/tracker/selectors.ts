@@ -31,6 +31,7 @@ export function selectTotals(
   entries: Entry[],
   allPurchases: FuelEntry[],
   fallbackPrice: number,
+  mpg: number,
 ) {
   const drives = entries.filter(
     (entry): entry is DriveEntry => entry.type === "drive",
@@ -44,7 +45,7 @@ export function selectTotals(
     drivenMiles: drives.reduce((sum, drive) => sum + drive.miles, 0),
     estimatedTripSpent: drives.reduce(
       (sum, drive) =>
-        sum + estimateTripCost(drive, allPurchases, fallbackPrice).cost,
+        sum + estimateTripCost(drive, allPurchases, fallbackPrice, mpg).cost,
       0,
     ),
     fuelSpent: fuels.reduce((sum, fuel) => sum + fuel.amount, 0),
@@ -56,6 +57,7 @@ export function selectMemberStats(
   entries: Entry[],
   allPurchases: FuelEntry[],
   fallbackPrice: number,
+  mpg: number,
 ) {
   const drives = entries.filter(
     (entry): entry is DriveEntry => entry.type === "drive",
@@ -73,7 +75,7 @@ export function selectMemberStats(
       .filter((drive) => drive.driver === member)
       .reduce(
         (sum, drive) =>
-          sum + estimateTripCost(drive, allPurchases, fallbackPrice).cost,
+          sum + estimateTripCost(drive, allPurchases, fallbackPrice, mpg).cost,
         0,
       ),
     paid: fuels
