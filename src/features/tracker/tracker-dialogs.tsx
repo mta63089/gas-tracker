@@ -26,7 +26,12 @@ import {
 } from "#components/ui/field";
 import { Input } from "#components/ui/input";
 
-import type { Entry, FuelEntry, Member, TrackerSettings } from "../../lib/tracker";
+import type {
+  Entry,
+  FuelEntry,
+  Member,
+  TrackerSettings,
+} from "../../lib/tracker";
 import { EntryForm, type EditorState } from "./entry-form";
 
 type EntryDialogProps = {
@@ -101,8 +106,13 @@ export function SettingsDialog({
     event.preventDefault();
     const price = Number(priceDraft);
     const nextMpg = Number(mpgDraft);
-    const badPrice = !priceDraft.trim() || !Number.isFinite(price) || price <= 0;
-    const badMpg = !mpgDraft.trim() || !Number.isFinite(nextMpg) || nextMpg < 1 || nextMpg > 100;
+    const badPrice =
+      !priceDraft.trim() || !Number.isFinite(price) || price <= 0;
+    const badMpg =
+      !mpgDraft.trim() ||
+      !Number.isFinite(nextMpg) ||
+      nextMpg < 1 ||
+      nextMpg > 100;
     setPriceError(badPrice ? "Enter a price greater than zero." : "");
     setMpgError(badMpg ? "Enter an MPG between 1 and 100." : "");
     if (badPrice || badMpg || saving) return;
@@ -126,9 +136,16 @@ export function SettingsDialog({
             estimated trip costs and driving range, including past entries.
           </DialogDescription>
         </DialogHeader>
-        <form className='space-y-4' onSubmit={(event) => { void handleSubmit(event); }}>
+        <form
+          className='space-y-4'
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+        >
           <Field data-invalid={Boolean(mpgError)}>
-            <FieldLabel htmlFor='vehicle-mpg'>Average fuel economy (MPG)</FieldLabel>
+            <FieldLabel htmlFor='vehicle-mpg'>
+              Average fuel economy (MPG)
+            </FieldLabel>
             <Input
               id='vehicle-mpg'
               type='number'
@@ -145,12 +162,15 @@ export function SettingsDialog({
               }}
             />
             <FieldDescription>
-              Measured full-to-full average: 19.5 MPG. Edit as you gather more data.
+              Measured full-to-full average: 19.5 MPG. Edit as you gather more
+              data.
             </FieldDescription>
             {mpgError && <FieldError>{mpgError}</FieldError>}
           </Field>
           <Field data-invalid={Boolean(priceError)}>
-            <FieldLabel htmlFor='fallback-price'>Default price per gallon ($)</FieldLabel>
+            <FieldLabel htmlFor='fallback-price'>
+              Default price per gallon ($)
+            </FieldLabel>
             <Input
               id='fallback-price'
               type='number'

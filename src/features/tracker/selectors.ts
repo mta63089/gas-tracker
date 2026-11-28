@@ -1,5 +1,7 @@
 import {
   MEMBERS,
+  VEHICLE,
+  dateKey,
   estimateTripCost,
   fuelGallons,
   type DriveEntry,
@@ -100,3 +102,64 @@ export function selectDayCounts(entries: Entry[]) {
 }
 
 export type DayCounts = ReturnType<typeof selectDayCounts>;
+
+/** Calculates the estimated fuel level from the most recent known full refill. */
+export type FuelGaugeEstimate =
+  | { available: false }
+  | {
+      available: true;
+      gallonsRemaining: number;
+      percentRemaining: number;
+      estimatedMilesRemaining: number;
+      lastFullDate: string;
+      tankGallons: number;
+    };
+
+export function selectFuelGauge(
+  entries: Entry[],
+  mpg: number,
+): FuelGaugeEstimate {
+  if (!Number.isFinite(mpg) || mpg <= 0) return { available: false };
+
+  // Activity dates are authoritative; within one day the saved creation time
+  // is the best available ordering because trips don't store a separate time.
+  const today = dateKey(new Date());
+  const ordered = entries
+    .filter((entry) => entry.date <= today)
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        a.createdAt.localeCompare(b.createdAt) ||
+        a.id.localeCompare(b.id),
+    );
+
+  let gallons: number | null = null;
+  let lastFullDate: string | null = null;
+  const tankGallons = VEHICLE.tankGallons;
+
+  for (const entry of ordered) {
+    if (entry.type === "fuel") {
+      if (entry.filledToFull) {
+        gallons = tankGallons;
+        lastFullDate = entry.date;
+      } else if (gallons !== null && entry.pricePerGallon > 0) {
+        gallons = Math.min(tankGallons, gallons + fuelGallons(entry));
+      }
+    } else if (gallons !== null) {
+      gallons = Math.max(0, gallons - entry.miles / mpg);
+    }
+  }
+
+  if (gallons === null || lastFullDate === null) {
+    return { available: false };
+  }
+
+  return {
+    available: true,
+    gallonsRemaining: gallons,
+    percentRemaining: gallons / tankGallons,
+    estimatedMilesRemaining: gallons * mpg,
+    lastFullDate,
+    tankGallons,
+  };
+}

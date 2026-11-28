@@ -4,10 +4,12 @@ import { dateKey, type FuelEntry, type Member } from "../../lib/tracker";
 import { ActivityHistory } from "./activity-history";
 import { CalendarOverview } from "./calendar-overview";
 import { DaySheet } from "./day-sheet";
+import { FuelGauge } from "./fuel-gauge";
 import { MemberSummary } from "./member-summary";
 import { PresetManager } from "./preset-manager";
 import {
   selectDayCounts,
+  selectFuelGauge,
   selectMemberStats,
   selectPeriodEntries,
   selectTotals,
@@ -20,7 +22,6 @@ import {
 } from "./tracker-dialogs";
 import { useTracker } from "./use-tracker";
 
-/** Composes the tracker UI while useTracker owns state and mutations. */
 type Props = { member: Member; onSignOut: () => void };
 
 export function TrackerDashboard({ member, onSignOut }: Props) {
@@ -49,7 +50,13 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
   const monthKey = dateKey(calendarMonth).slice(0, 7);
   const periodEntries = selectPeriodEntries(entries, period, monthKey);
   const totals = selectTotals(periodEntries, allPurchases, fallbackPrice, mpg);
-  const members = selectMemberStats(periodEntries, allPurchases, fallbackPrice, mpg);
+  const members = selectMemberStats(
+    periodEntries,
+    allPurchases,
+    fallbackPrice,
+    mpg,
+  );
+  const gauge = selectFuelGauge(entries, mpg);
   const dayCounts = selectDayCounts(entries);
   const dayEntries = sortEntries(
     entries.filter((entry) => entry.date === selectedKey),
@@ -106,6 +113,8 @@ export function TrackerDashboard({ member, onSignOut }: Props) {
               onAddTrip={() => tracker.openEntry("drive", dateKey(new Date()))}
               onAddFuel={() => tracker.openEntry("fuel", dateKey(new Date()))}
             />
+
+            <FuelGauge gauge={gauge} />
 
             <MemberSummary members={members} />
 

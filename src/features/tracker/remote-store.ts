@@ -5,8 +5,8 @@ import {
   loadEntries,
   loadPresets,
   type Entry,
-  type TripPreset,
   type TrackerSettings,
+  type TripPreset,
 } from "../../lib/tracker";
 
 const PAGE_SIZE = 500;
@@ -24,6 +24,7 @@ type EntryRow = {
   payer: "Mike" | "Mom" | null;
   amount: number | null;
   price_per_gallon: number | null;
+  filled_to_full: boolean;
 };
 
 type PresetRow = {
@@ -55,6 +56,7 @@ function toEntry(row: EntryRow): Entry {
         payer: row.payer!,
         amount: Number(row.amount),
         pricePerGallon: Number(row.price_per_gallon),
+        filledToFull: Boolean(row.filled_to_full),
       };
 }
 
@@ -71,6 +73,7 @@ function fromEntry(entry: Entry): EntryRow {
     payer: entry.type === "fuel" ? entry.payer : null,
     amount: entry.type === "fuel" ? entry.amount : null,
     price_per_gallon: entry.type === "fuel" ? entry.pricePerGallon : null,
+    filled_to_full: entry.type === "fuel" ? entry.filledToFull : false,
   };
 }
 
@@ -164,7 +167,9 @@ export async function deleteRemotePreset(id: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function saveRemoteSettings(settings: TrackerSettings): Promise<void> {
+export async function saveRemoteSettings(
+  settings: TrackerSettings,
+): Promise<void> {
   const { data, error } = await supabase
     .from("tracker_settings")
     .update({ fallback_price: settings.fallbackPrice, mpg: settings.mpg })

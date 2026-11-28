@@ -2,6 +2,7 @@ export const DEFAULT_MPG = 19.5;
 
 export const VEHICLE = {
   name: "2025 Kia Sportage AWD",
+  tankGallons: 14.3,
 } as const;
 
 export const MEMBERS = ["Mike", "Mom"] as const;
@@ -31,6 +32,7 @@ export type FuelEntry = EntryBase & {
   payer: Member;
   amount: number;
   pricePerGallon: number;
+  filledToFull: boolean;
 };
 
 export type Entry = DriveEntry | FuelEntry;
